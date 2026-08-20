@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía de Herramientas Claude para Investigación – IDC</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --idc-blue: #0072b9;
+  --idc-blue-dark: #005a94;
+  --idc-blue-light: #e8f4fd;
+  --idc-orange: #f3a100;
+  --idc-orange-light: #fff8eb;
+  --idc-gray-dark: #545452;
+  --idc-gray-mid: #838584;
+  --idc-white: #ffffff;
+  --idc-bg: #f5f7fa;
+  --idc-card-shadow: 0 4px 24px rgba(0,114,185,0.08);
+  --idc-radius: 12px;
+  --idc-transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+  --font-body: 'Source Sans 3', sans-serif;
+  --font-display: 'Playfair Display', serif;
+  --green: #28a745;
+  --red: #e74c3c;
+  --purple: #7c3aed;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: var(--font-body);
+  color: var(--idc-gray-dark);
+  background: var(--idc-bg);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+.skip-link {
+  position: absolute; top: -100%; left: 0;
+  background: var(--idc-blue); color: var(--idc-white);
+  padding: 12px 24px; z-index: 10000;
+  font-weight: 600; text-decoration: none;
+  border-radius: 0 0 8px 0;
+}
+.skip-link:focus { top: 0; }
+*:focus-visible { outline: 3px solid var(--idc-orange); outline-offset: 2px; }
+
+/* HEADER */
+.header {
+  background: linear-gradient(135deg, #001a33 0%, var(--idc-blue-dark) 40%, var(--idc-blue) 100%);
+  color: var(--idc-white); padding: 0; position: relative; overflow: hidden;
+}
+.header::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle at 20% 50%, rgba(243,161,0,0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(0,114,185,0.2) 0%, transparent 40%);
+  pointer-events: none;
+}
+.header-inner { max-width: 1200px; margin: 0 auto; padding: 40px 24px 48px; position: relative; z-index: 1; }
+.header-logo { max-width: 280px; height: auto; margin-bottom: 24px; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3)); }
+.header h1 { font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 900; line-height: 1.2; margin-bottom: 12px; }
+.header h1 span { color: var(--idc-orange); }
+.header .subtitle { font-size: clamp(1rem, 2vw, 1.2rem); font-weight: 300; opacity: 0.9; max-width: 700px; line-height: 1.6; }
+.header-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(243,161,0,0.2); border: 1px solid rgba(243,161,0,0.4);
+  border-radius: 50px; padding: 6px 16px; font-size: 0.85rem;
+  font-weight: 600; color: var(--idc-orange); margin-top: 20px;
+}
+
+/* NAV */
+.nav-sticky {
+  background: var(--idc-white); border-bottom: 2px solid var(--idc-blue);
+  position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto; display: flex; align-items: center;
+  gap: 2px; padding: 0 12px; overflow-x: auto; scrollbar-width: thin;
+}
+.nav-inner::-webkit-scrollbar { height: 3px; }
+.nav-inner::-webkit-scrollbar-thumb { background: var(--idc-blue); border-radius: 4px; }
+.nav-link {
+  display: flex; align-items: center; gap: 5px; padding: 12px 10px;
+  font-size: 0.78rem; font-weight: 600; color: var(--idc-gray-mid);
+  text-decoration: none; white-space: nowrap; border-bottom: 3px solid transparent;
+  transition: var(--idc-transition);
+}
+.nav-link:hover, .nav-link.active { color: var(--idc-blue); border-bottom-color: var(--idc-blue); }
+.nav-link .nav-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; background: var(--idc-blue-light); color: var(--idc-blue);
+  border-radius: 50%; font-size: 0.7rem; font-weight: 700;
+}
+.nav-link:hover .nav-num, .nav-link.active .nav-num { background: var(--idc-blue); color: var(--idc-white); }
+
+/* MAIN */
+.main-content { max-width: 1200px; margin: 0 auto; padding: 32px 24px 60px; }
+
+/* SECTION */
+.section { margin-bottom: 48px; scroll-margin-top: 80px; animation: fadeInUp 0.6s ease-out; }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.section-header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px solid var(--idc-blue-light); }
+.section-num {
+  flex-shrink: 0; width: 48px; height: 48px;
+  background: linear-gradient(135deg, var(--idc-blue), var(--idc-blue-dark));
+  color: var(--idc-white); border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 1.4rem; font-weight: 900;
+  box-shadow: 0 4px 12px rgba(0,114,185,0.3);
+}
+.section-title { font-family: var(--font-display); font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 700; color: var(--idc-gray-dark); line-height: 1.3; }
+.section-title span { color: var(--idc-blue); }
+
+/* CARDS */
+.card {
+  background: var(--idc-white); border-radius: var(--idc-radius); padding: 28px;
+  box-shadow: var(--idc-card-shadow); margin-bottom: 20px; border-left: 4px solid var(--idc-blue);
+  transition: var(--idc-transition);
+}
+.card:hover { box-shadow: 0 8px 32px rgba(0,114,185,0.12); transform: translateY(-2px); }
+.card.orange-accent { border-left-color: var(--idc-orange); }
+.card h3 { font-size: 1.1rem; font-weight: 700; color: var(--idc-gray-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+.card h3 svg { flex-shrink: 0; color: var(--idc-blue); }
+.card p { font-size: 0.95rem; line-height: 1.7; margin-bottom: 10px; }
+
+/* PROCEDURE & EXAMPLE BOXES */
+.procedure-box {
+  background: var(--idc-blue-light); border-radius: 10px; padding: 20px 24px;
+  margin: 16px 0; border: 1px solid rgba(0,114,185,0.12);
+}
+.procedure-box .label, .example-box .label {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px;
+}
+.procedure-box .label { color: var(--idc-blue); }
+.procedure-box p { font-size: 0.92rem; }
+.example-box {
+  background: var(--idc-orange-light); border-radius: 10px; padding: 20px 24px;
+  margin: 16px 0; border: 1px solid rgba(243,161,0,0.2);
+}
+.example-box .label { color: #b37800; }
+.example-box p, .example-box li { font-size: 0.92rem; }
+
+/* PROMPT BOX */
+.prompt-box {
+  background: #1a1a2e; color: #e0e0e0; border-radius: 10px; padding: 20px 24px;
+  margin: 16px 0; font-family: 'Courier New', monospace; font-size: 0.88rem;
+  line-height: 1.7; position: relative; overflow-x: auto;
+}
+.prompt-box .prompt-label {
+  display: inline-flex; align-items: center; gap: 6px; color: var(--idc-orange);
+  font-weight: 700; font-size: 0.75rem; text-transform: uppercase;
+  letter-spacing: 0.1em; margin-bottom: 10px; font-family: var(--font-body);
+}
+.prompt-box .copy-btn {
+  position: absolute; top: 12px; right: 12px;
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+  color: #ccc; border-radius: 6px; padding: 6px 12px; font-size: 0.75rem;
+  cursor: pointer; transition: var(--idc-transition); font-family: var(--font-body);
+}
+.prompt-box .copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+.prompt-box .copy-btn.copied { background: rgba(0,180,80,0.3); color: #4cff8a; }
+
+/* TABS */
+.tabs-container { margin: 24px 0; }
+.tabs-header { display: flex; gap: 4px; border-bottom: 2px solid #e0e0e0; overflow-x: auto; scrollbar-width: thin; }
+.tab-btn {
+  padding: 12px 20px; background: none; border: none; font-family: var(--font-body);
+  font-size: 0.88rem; font-weight: 600; color: var(--idc-gray-mid); cursor: pointer;
+  border-bottom: 3px solid transparent; white-space: nowrap; transition: var(--idc-transition);
+  display: flex; align-items: center; gap: 8px;
+}
+.tab-btn:hover { color: var(--idc-blue); background: var(--idc-blue-light); }
+.tab-btn.active { color: var(--idc-blue); border-bottom-color: var(--idc-blue); background: var(--idc-blue-light); }
+.tab-btn svg { width: 18px; height: 18px; }
+.tab-panel { display: none; padding: 24px 0; }
+.tab-panel.active { display: block; animation: fadeInUp 0.4s ease-out; }
+
+/* RESEARCH GRID */
+.research-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 20px 0; }
+.research-item {
+  background: var(--idc-white); border-radius: 10px; padding: 18px 20px;
+  border-left: 3px solid var(--idc-blue); box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  transition: var(--idc-transition); cursor: default;
+}
+.research-item:hover { transform: translateX(4px); box-shadow: 0 4px 16px rgba(0,114,185,0.1); border-left-color: var(--idc-orange); }
+.research-item .ri-title { font-size: 0.85rem; font-weight: 700; color: var(--idc-blue); margin-bottom: 4px; }
+.research-item .ri-desc { font-size: 0.82rem; color: var(--idc-gray-mid); line-height: 1.5; }
+
+/* CHARTS – BIGGER */
+.chart-wrapper {
+  background: var(--idc-white); border-radius: var(--idc-radius); padding: 28px;
+  box-shadow: var(--idc-card-shadow); margin: 20px 0;
+}
+.chart-wrapper h4 { font-size: 1.05rem; font-weight: 700; color: var(--idc-gray-dark); margin-bottom: 20px; text-align: center; }
+.chart-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 28px; margin: 28px 0; }
+.chart-canvas-wrap { position: relative; width: 100%; min-height: 380px; }
+
+/* PILLARS */
+.pillars-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 20px 0; }
+.pillar-card {
+  background: var(--idc-white); border-radius: var(--idc-radius); padding: 24px;
+  text-align: center; box-shadow: var(--idc-card-shadow); border-top: 4px solid var(--idc-blue);
+  transition: var(--idc-transition);
+}
+.pillar-card:nth-child(2) { border-top-color: var(--idc-orange); }
+.pillar-card:nth-child(3) { border-top-color: var(--green); }
+.pillar-card:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
+.pillar-card svg { margin-bottom: 12px; }
+.pillar-card h4 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; }
+.pillar-card p { font-size: 0.88rem; color: var(--idc-gray-mid); }
+
+/* WORKFLOW TIMELINE */
+.workflow-timeline { position: relative; padding-left: 40px; margin: 24px 0; }
+.workflow-timeline::before {
+  content: ''; position: absolute; left: 15px; top: 0; bottom: 0;
+  width: 3px; background: linear-gradient(to bottom, var(--idc-blue), var(--idc-orange)); border-radius: 3px;
+}
+.wf-step {
+  position: relative; margin-bottom: 24px; padding: 20px 24px;
+  background: var(--idc-white); border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04); transition: var(--idc-transition);
+}
+.wf-step:hover { box-shadow: 0 4px 20px rgba(0,114,185,0.1); }
+.wf-step::before {
+  content: attr(data-step); position: absolute; left: -40px; top: 20px;
+  width: 32px; height: 32px; background: var(--idc-blue); color: var(--idc-white);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; font-weight: 700; box-shadow: 0 2px 8px rgba(0,114,185,0.3);
+}
+.wf-step h4 { font-size: 1rem; font-weight: 700; color: var(--idc-gray-dark); margin-bottom: 8px; }
+.wf-step p { font-size: 0.9rem; }
+
+/* PICO */
+.pico-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 20px 0; }
+.pico-cell {
+  background: var(--idc-white); border-radius: 10px; padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04); text-align: center; transition: var(--idc-transition);
+}
+.pico-cell:hover { transform: scale(1.03); box-shadow: 0 4px 16px rgba(0,114,185,0.1); }
+.pico-cell .pico-letter { font-family: var(--font-display); font-size: 2rem; font-weight: 900; color: var(--idc-blue); }
+.pico-cell h5 { font-size: 0.9rem; font-weight: 700; margin: 6px 0; }
+.pico-cell p { font-size: 0.82rem; color: var(--idc-gray-mid); }
+
+/* TRANSVERSAL */
+.transversal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 20px 0; }
+.trans-item {
+  display: flex; align-items: center; gap: 12px; background: var(--idc-white);
+  border-radius: 10px; padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  transition: var(--idc-transition);
+}
+.trans-item:hover { transform: translateX(4px); border-left: 3px solid var(--idc-orange); }
+.trans-item .trans-num {
+  flex-shrink: 0; width: 36px; height: 36px; background: var(--idc-orange-light);
+  color: var(--idc-orange); border-radius: 8px; display: flex; align-items: center;
+  justify-content: center; font-weight: 700; font-size: 0.9rem;
+}
+.trans-item p { font-size: 0.88rem; font-weight: 600; color: var(--idc-gray-dark); }
+
+/* CHECKLIST */
+.checklist { list-style: none; margin: 16px 0; }
+.checklist li {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px;
+  background: var(--idc-white); border-radius: 8px; margin-bottom: 8px;
+  cursor: pointer; transition: var(--idc-transition); font-size: 0.92rem; user-select: none;
+}
+.checklist li:hover { background: var(--idc-blue-light); }
+.checklist li.checked { background: #e8f8ee; }
+.checklist li .check-icon {
+  flex-shrink: 0; width: 24px; height: 24px; border: 2px solid var(--idc-gray-mid);
+  border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  transition: var(--idc-transition);
+}
+.checklist li.checked .check-icon { background: var(--green); border-color: var(--green); }
+
+/* TOOLTIP */
+.tooltip-trigger { position: relative; border-bottom: 1px dashed var(--idc-blue); cursor: help; color: var(--idc-blue); font-weight: 600; }
+.tooltip-trigger .tooltip-text {
+  visibility: hidden; opacity: 0; position: absolute; bottom: calc(100% + 8px);
+  left: 50%; transform: translateX(-50%); background: var(--idc-gray-dark);
+  color: var(--idc-white); padding: 10px 14px; border-radius: 8px; font-size: 0.8rem;
+  font-weight: 400; line-height: 1.5; width: 260px; z-index: 100;
+  transition: var(--idc-transition); box-shadow: 0 4px 16px rgba(0,0,0,0.2); pointer-events: none;
+}
+.tooltip-trigger:hover .tooltip-text, .tooltip-trigger:focus .tooltip-text { visibility: visible; opacity: 1; }
+
+/* NOTE BOX */
+.note-box {
+  background: linear-gradient(135deg, var(--idc-orange-light), #fff3d6);
+  border-radius: 10px; padding: 20px 24px; margin: 20px 0;
+  border-left: 4px solid var(--idc-orange); display: flex; gap: 14px; align-items: flex-start;
+}
+.note-box svg { flex-shrink: 0; color: var(--idc-orange); margin-top: 2px; }
+.note-box p { font-size: 0.92rem; }
+.note-box strong { color: var(--idc-gray-dark); }
+
+/* ============================================================
+   NEW: METHODS SCHEMA – Visual cards for research methods
+   ============================================================ */
+.methods-split {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 24px 0;
+}
+@media (max-width: 768px) { .methods-split { grid-template-columns: 1fr; } }
+.method-column { border-radius: var(--idc-radius); padding: 0; }
+.method-column-header {
+  padding: 20px 24px; border-radius: var(--idc-radius) var(--idc-radius) 0 0;
+  color: var(--idc-white); display: flex; align-items: center; gap: 14px;
+}
+.method-column-header.quant { background: linear-gradient(135deg, var(--idc-blue-dark), var(--idc-blue)); }
+.method-column-header.quali { background: linear-gradient(135deg, #5b2d8e, var(--purple)); }
+.method-column-header h3 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; }
+.method-column-header p { font-size: 0.82rem; opacity: 0.85; margin-top: 4px; }
+.method-list { list-style: none; padding: 0; margin: 0; }
+.method-list li {
+  display: flex; align-items: flex-start; gap: 12px; padding: 14px 20px;
+  background: var(--idc-white); border-bottom: 1px solid #f0f0f0;
+  transition: var(--idc-transition); cursor: default;
+}
+.method-list li:last-child { border-bottom: none; border-radius: 0 0 var(--idc-radius) var(--idc-radius); }
+.method-list li:hover { background: var(--idc-blue-light); }
+.method-list .m-num {
+  flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 700; color: var(--idc-white); margin-top: 2px;
+}
+.quant-col .m-num { background: var(--idc-blue); }
+.quali-col .m-num { background: var(--purple); }
+.method-list .m-content h4 { font-size: 0.9rem; font-weight: 700; color: var(--idc-gray-dark); margin-bottom: 2px; }
+.method-list .m-content p { font-size: 0.82rem; color: var(--idc-gray-mid); line-height: 1.5; margin: 0; }
+.method-footer {
+  padding: 14px 20px; background: #f8f9fb; border-radius: 0 0 var(--idc-radius) var(--idc-radius);
+  font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px;
+}
+.method-footer.quant-ft { color: var(--idc-blue); border-top: 2px solid var(--idc-blue); }
+.method-footer.quali-ft { color: var(--purple); border-top: 2px solid var(--purple); }
+
+/* ACCORDION METHOD CARDS – Full-width expandable */
+.methods-full { margin: 28px 0; }
+.methods-full h3.mf-heading {
+  font-family: var(--font-display); font-size: 1.3rem; font-weight: 700;
+  padding: 20px 24px; border-radius: var(--idc-radius) var(--idc-radius) 0 0;
+  color: var(--idc-white); display: flex; align-items: center; gap: 14px; margin: 32px 0 0;
+}
+.methods-full h3.mf-heading.quant { background: linear-gradient(135deg, var(--idc-blue-dark), var(--idc-blue)); }
+.methods-full h3.mf-heading.quali { background: linear-gradient(135deg, #5b2d8e, var(--purple)); }
+.methods-full h3.mf-heading span { font-size: 0.82rem; font-weight: 400; opacity: 0.85; display: block; margin-top: 2px; }
+.acc-card {
+  background: var(--idc-white); border-left: 4px solid var(--idc-blue);
+  margin-bottom: 2px; transition: var(--idc-transition); overflow: hidden;
+}
+.acc-card.quali-border { border-left-color: var(--purple); }
+.acc-card:last-child { border-radius: 0 0 var(--idc-radius) var(--idc-radius); margin-bottom: 0; }
+.acc-header {
+  display: flex; align-items: center; gap: 14px; padding: 16px 20px;
+  cursor: pointer; user-select: none; transition: var(--idc-transition);
+}
+.acc-header:hover { background: var(--idc-blue-light); }
+.acc-card.quali-border .acc-header:hover { background: #f3edfc; }
+.acc-header .acc-num {
+  flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; font-weight: 700; color: var(--idc-white);
+  background: var(--idc-blue);
+}
+.acc-card.quali-border .acc-header .acc-num { background: var(--purple); }
+.acc-header .acc-info { flex: 1; }
+.acc-header .acc-info h4 { font-size: 0.95rem; font-weight: 700; color: var(--idc-gray-dark); margin-bottom: 2px; }
+.acc-header .acc-info p { font-size: 0.82rem; color: var(--idc-gray-mid); line-height: 1.4; margin: 0; }
+.acc-header .acc-arrow {
+  flex-shrink: 0; width: 24px; height: 24px; transition: transform 0.3s ease;
+  color: var(--idc-gray-mid);
+}
+.acc-card.open .acc-header .acc-arrow { transform: rotate(180deg); color: var(--idc-blue); }
+.acc-card.quali-border.open .acc-header .acc-arrow { color: var(--purple); }
+.acc-body {
+  max-height: 0; overflow: hidden; transition: max-height 0.4s ease;
+  padding: 0 20px;
+}
+.acc-card.open .acc-body { max-height: 1200px; padding: 0 20px 20px; }
+.acc-examples {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px; margin-top: 4px;
+}
+.acc-ex {
+  background: var(--idc-bg); border-radius: 10px; padding: 14px 16px;
+  border-left: 3px solid var(--idc-blue); transition: var(--idc-transition);
+}
+.acc-ex:hover { transform: translateX(3px); }
+.acc-ex.int { border-left-color: var(--idc-blue); }
+.acc-ex.pub { border-left-color: var(--idc-orange); }
+.acc-ex.mod { border-left-color: var(--green); }
+.acc-ex.aud { border-left-color: var(--purple); }
+.acc-ex .acc-ex-career {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.08em; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+}
+.acc-ex.int .acc-ex-career { color: var(--idc-blue); }
+.acc-ex.pub .acc-ex-career { color: #b37800; }
+.acc-ex.mod .acc-ex-career { color: var(--green); }
+.acc-ex.aud .acc-ex-career { color: var(--purple); }
+.acc-ex p { font-size: 0.84rem; line-height: 1.55; color: var(--idc-gray-dark); margin: 0; }
+@media (max-width: 600px) { .acc-examples { grid-template-columns: 1fr; } }
+
+/* ============================================================
+   NEW: CLAUDE STEPS – Large step cards
+   ============================================================ */
+.claude-steps { margin: 24px 0; }
+.cs-step {
+  display: grid; grid-template-columns: 80px 1fr; gap: 0;
+  background: var(--idc-white); border-radius: var(--idc-radius);
+  box-shadow: var(--idc-card-shadow); margin-bottom: 20px;
+  overflow: hidden; transition: var(--idc-transition);
+}
+.cs-step:hover { box-shadow: 0 8px 32px rgba(0,114,185,0.12); transform: translateY(-2px); }
+.cs-step-num {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--idc-blue), var(--idc-blue-dark));
+  color: var(--idc-white); padding: 20px 0; min-height: 100px;
+}
+.cs-step-num .num { font-family: var(--font-display); font-size: 2rem; font-weight: 900; }
+.cs-step-num .label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.7; }
+.cs-step:nth-child(2) .cs-step-num { background: linear-gradient(135deg, #b37800, var(--idc-orange)); }
+.cs-step:nth-child(3) .cs-step-num { background: linear-gradient(135deg, #1a8a3e, var(--green)); }
+.cs-step:nth-child(4) .cs-step-num { background: linear-gradient(135deg, #5b2d8e, var(--purple)); }
+.cs-step:nth-child(5) .cs-step-num { background: linear-gradient(135deg, #c0392b, var(--red)); }
+.cs-step:nth-child(6) .cs-step-num { background: linear-gradient(135deg, #0a5c36, #17a2b8); }
+.cs-step-body { padding: 20px 28px; }
+.cs-step-body h4 { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; color: var(--idc-gray-dark); margin-bottom: 8px; }
+.cs-step-body h4 svg { vertical-align: middle; margin-right: 8px; }
+.cs-step-body p { font-size: 0.9rem; line-height: 1.7; margin-bottom: 6px; }
+.cs-step-body .cs-action {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--idc-blue-light); color: var(--idc-blue);
+  padding: 6px 14px; border-radius: 6px; font-size: 0.82rem;
+  font-weight: 600; margin-top: 8px;
+}
+.cs-step-body .cs-tools {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
+}
+.cs-step-body .cs-tool-tag {
+  background: #f0f0f0; color: var(--idc-gray-dark);
+  padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600;
+}
+@media (max-width: 600px) {
+  .cs-step { grid-template-columns: 60px 1fr; }
+  .cs-step-num .num { font-size: 1.4rem; }
+  .cs-step-body { padding: 16px 18px; }
+}
+
+/* FOOTER */
+.footer {
+  background: linear-gradient(135deg, #001a33, var(--idc-blue-dark));
+  color: var(--idc-white); text-align: center; padding: 40px 24px;
+}
+.footer-logo { max-width: 200px; margin-bottom: 16px; opacity: 0.9; }
+.footer h3 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; margin-bottom: 8px; color: var(--idc-orange); }
+.footer p { font-size: 0.88rem; opacity: 0.8; margin-bottom: 4px; }
+.footer .divider { width: 60px; height: 3px; background: var(--idc-orange); margin: 16px auto; border-radius: 3px; }
+
+@media print {
+  .nav-sticky, .skip-link, .copy-btn { display: none !important; }
+  .section { break-inside: avoid; }
+  body { font-size: 11pt; }
+  .card, .procedure-box, .example-box { box-shadow: none; border: 1px solid #ddd; }
+}
+@media (max-width: 768px) {
+  .header-inner { padding: 28px 16px 36px; }
+  .header-logo { max-width: 200px; }
+  .main-content { padding: 20px 16px 40px; }
+  .card { padding: 20px; }
+  .section-num { width: 40px; height: 40px; font-size: 1.1rem; }
+  .tab-btn { padding: 10px 14px; font-size: 0.82rem; }
+  .workflow-timeline { padding-left: 34px; }
+  .pillars-row { grid-template-columns: 1fr; }
+  .chart-row { grid-template-columns: 1fr; }
+  .pico-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+  .pico-grid { grid-template-columns: 1fr; }
+  .nav-link { padding: 10px 7px; font-size: 0.7rem; }
+}
+</style>
+</head>
+<body>
+
+<a href="#main" class="skip-link" aria-label="Saltar al contenido principal">Saltar al contenido principal</a>
+
+<header class="header" role="banner">
+  <div class="header-inner"><img src="Logo_IDCblanco.png" width="221" height="83" alt="Logo_IDCblanco"/>
+    <h1>Herramientas Claude para <span>Investigación Académica</span></h1>
+    <p class="subtitle">Guía práctica para el uso de inteligencia artificial en el desarrollo de trabajos de investigación en carreras de Diseño y Comunicación</p>
+    <div class="header-badge">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      Educación Superior Pública No Universitaria
+    </div>
+  </div>
+</header>
+
+<nav class="nav-sticky" role="navigation" aria-label="Navegación principal">
+  <div class="nav-inner">
+    <a href="#sec1" class="nav-link active" data-section="sec1"><span class="nav-num">1</span> Contexto</a>
+    <a href="#sec2" class="nav-link" data-section="sec2"><span class="nav-num">2</span> Vacíos</a>
+    <a href="#sec3" class="nav-link" data-section="sec3"><span class="nav-num">3</span> PICO</a>
+    <a href="#sec4" class="nav-link" data-section="sec4"><span class="nav-num">4</span> Extracción</a>
+    <a href="#sec5" class="nav-link" data-section="sec5"><span class="nav-num">5</span> Redacción</a>
+    <a href="#sec6" class="nav-link" data-section="sec6"><span class="nav-num">6</span> Validación</a>
+    <a href="#sec7" class="nav-link" data-section="sec7"><span class="nav-num">7</span> Ejemplos</a>
+    <a href="#sec8" class="nav-link" data-section="sec8"><span class="nav-num">8</span> Métodos</a>
+    <a href="#sec9" class="nav-link" data-section="sec9"><span class="nav-num">9</span> Claude Paso a Paso</a>
+    <a href="#sec10" class="nav-link" data-section="sec10"><span class="nav-num">10</span> Estadísticas</a>
+  </div>
+</nav>
+
+<main id="main" class="main-content" role="main">
+
+  <!-- SECTION 1 -->
+  <section id="sec1" class="section" aria-labelledby="sec1-title">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <h2 class="section-title" id="sec1-title">Configuración del <span>Contexto y Rol Crítico</span></h2>
+    </div>
+    <div class="card">
+      <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg> Establecer a Claude como supervisor académico</h3>
+      <p>El primer paso es configurar a Claude no solo como un asistente, sino como un <span class="tooltip-trigger" tabindex="0" aria-describedby="tip-supervisor">supervisor académico riguroso<span class="tooltip-text" id="tip-supervisor" role="tooltip">Un rol que obliga a la IA a señalar afirmaciones inciertas, solicitar evidencia y mantener estándares científicos en cada interacción.</span></span>. Al crear un proyecto en Claude, define una instrucción permanente que le obligue a señalar afirmaciones inciertas y mantener un tono erudito.</p>
+    </div>
+    <p style="font-weight:600;color:var(--idc-gray-dark);margin-bottom:16px;">Integra el sistema de los "3 Pilares" en la lógica de evaluación:</p>
+    <div class="pillars-row">
+      <div class="pillar-card">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0072b9" stroke-width="2"><path d="M12 2L15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2z"/></svg>
+        <h4 style="color:var(--idc-blue);">Novedad</h4>
+        <p>¿Tu propuesta aporta algo que no se ha dicho antes? Evalúa si tu investigación llena un vacío real.</p>
+      </div>
+      <div class="pillar-card">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#f3a100" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+        <h4 style="color:var(--idc-orange);">Relevancia</h4>
+        <p>¿Responde a una necesidad del contexto peruano de diseño y comunicación?</p>
+      </div>
+      <div class="pillar-card">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#28a745" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+        <h4 style="color:#28a745;">Viabilidad</h4>
+        <p>¿Puedes ejecutarla con los recursos y tiempo disponibles en tu programa?</p>
+      </div>
+    </div>
+    <div class="prompt-box" role="region" aria-label="Ejemplo de prompt">
+      <div class="prompt-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Prompt de configuración inicial</div>
+      <button class="copy-btn" onclick="copyPrompt(this)" aria-label="Copiar prompt">Copiar</button>
+      <div class="prompt-text">Actúa como un supervisor de investigación académica especializado en diseño y comunicación para educación superior pública en Perú. Tu rol es:
+1. Señalar cualquier afirmación que no esté respaldada por evidencia.
+2. Evaluar cada propuesta usando los 3 Pilares: Novedad, Relevancia y Viabilidad.
+3. Mantener un tono erudito pero accesible para estudiantes de nivel técnico superior.
+4. Preguntar siempre "¿qué evidencia respalda esto?" antes de aceptar una premisa.
+5. Contextualizar las recomendaciones al ecosistema de diseño peruano.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="sec2" class="section" aria-labelledby="sec2-title">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <h2 class="section-title" id="sec2-title">Identificación de <span>Vacíos de Investigación</span></h2>
+    </div>
+    <div class="card">
+      <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg> Encontrar lo que aún no se ha dicho</h3>
+      <p>Claude puede acelerar la fase más laboriosa de la revisión bibliográfica: encontrar qué es lo que no se ha investigado. Las secciones de "limitaciones y recomendaciones para futuras investigaciones" de los artículos son verdaderos "mapas del tesoro" para encontrar nuevos temas de tesis.</p>
+    </div>
+    <div class="procedure-box">
+      <div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Procedimiento</div>
+      <p>Sube artículos clave a Claude y solicita: "Identifica inconsistencias o desacuerdos entre estos estudios". Pide específicamente que analice las secciones de limitaciones y recomendaciones.</p>
+    </div>
+    <p style="font-weight:600; margin:16px 0 12px; color:var(--idc-gray-dark);">Tipos de vacíos que Claude puede identificar:</p>
+    <div class="research-grid">
+      <div class="research-item"><div class="ri-title">Vacíos Metodológicos</div><div class="ri-desc">Un tema solo se ha estudiado cuantitativamente y requiere un enfoque cualitativo, o viceversa.</div></div>
+      <div class="research-item"><div class="ri-title">Vacíos Contextuales</div><div class="ri-desc">Falta investigación en poblaciones específicas: diseñadores peruanos o espacios comerciales limeños.</div></div>
+      <div class="research-item"><div class="ri-title">Vacíos Temporales</div><div class="ri-desc">Los estudios existentes son anteriores a cambios tecnológicos recientes (IA generativa, RA).</div></div>
+      <div class="research-item"><div class="ri-title">Vacíos Teóricos</div><div class="ri-desc">No se han aplicado marcos teóricos relevantes (semiótica, UX, sostenibilidad) a ciertos fenómenos.</div></div>
+    </div>
+    <div class="prompt-box" role="region" aria-label="Prompt para vacíos">
+      <div class="prompt-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Prompt para identificar vacíos</div>
+      <button class="copy-btn" onclick="copyPrompt(this)" aria-label="Copiar prompt">Copiar</button>
+      <div class="prompt-text">He subido 5 artículos sobre [sostenibilidad en diseño de interiores en Latinoamérica]. Por favor:
+1. Identifica las principales limitaciones mencionadas en cada estudio.
+2. Señala los desacuerdos o inconsistencias entre los hallazgos.
+3. Clasifica los vacíos encontrados como: metodológicos, contextuales, temporales o teóricos.
+4. Sugiere 3 posibles temas de investigación que aborden estos vacíos.
+5. Evalúa cada sugerencia con los 3 Pilares (Novedad, Relevancia, Viabilidad).</div>
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="sec3" class="section" aria-labelledby="sec3-title">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <h2 class="section-title" id="sec3-title">Formulación y Refinamiento <span>de la Pregunta (PICO)</span></h2>
+    </div>
+    <div class="card">
+      <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg> Del vago al preciso: marco PICO</h3>
+      <p>Para evitar preguntas de investigación demasiado vagas, utiliza marcos estructurales. El marco PICO (Población, Intervención, Comparación, Resultado) transforma ideas generales en preguntas investigables.</p>
+    </div>
+    <div class="pico-grid">
+      <div class="pico-cell"><div class="pico-letter">P</div><h5>Población</h5><p>¿A quién estudias? Estudiantes, diseñadores, consumidores, espacios.</p></div>
+      <div class="pico-cell"><div class="pico-letter" style="color:var(--idc-orange);">I</div><h5>Intervención</h5><p>¿Qué variable se investiga? Uso de IA, materiales sostenibles, estrategia digital.</p></div>
+      <div class="pico-cell"><div class="pico-letter" style="color:#28a745;">C</div><h5>Comparación</h5><p>¿Contra qué se compara? Método tradicional, otro grupo, situación previa.</p></div>
+      <div class="pico-cell"><div class="pico-letter" style="color:#e74c3c;">O</div><h5>Outcome</h5><p>¿Qué se mide? Satisfacción, eficiencia, percepción, impacto ambiental.</p></div>
+    </div>
+    <div class="example-box">
+      <div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg> Ejemplo aplicado – Diseño Publicitario</div>
+      <p><strong>Antes (vago):</strong> "¿Las redes sociales afectan la publicidad?"</p>
+      <p><strong>Después (PICO):</strong> ¿El uso de publicidad interactiva con realidad aumentada <em>(I)</em> mejora el engagement y la recordación de marca <em>(O)</em> en consumidores jóvenes limeños de 18 a 25 años <em>(P)</em> en comparación con publicidad estática en redes sociales <em>(C)</em>?</p>
+    </div>
+    <div class="prompt-box" role="region" aria-label="Prompt PICO">
+      <div class="prompt-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Prompt para refinar pregunta PICO</div>
+      <button class="copy-btn" onclick="copyPrompt(this)" aria-label="Copiar prompt">Copiar</button>
+      <div class="prompt-text">Mi idea de investigación es: [describe tu idea general aquí].
+Por favor, aplica el marco PICO para transformarla en una pregunta precisa:
+- P (Población): Define quiénes serán los sujetos de estudio.
+- I (Intervención): ¿Qué variable o fenómeno se investiga?
+- C (Comparación): ¿Con qué se compara?
+- O (Outcome): ¿Qué resultado medible se espera?
+Genera 3 variantes de la pregunta, de la más específica a la más amplia.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="sec4" class="section" aria-labelledby="sec4-title">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <h2 class="section-title" id="sec4-title">Extracción de Datos y <span>Síntesis Comparativa</span></h2>
+    </div>
+    <div class="card">
+      <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg> Matriz de literatura comparativa</h3>
+      <p>Claude puede extraer información específica de múltiples documentos simultáneamente para crear una matriz de literatura con columnas personalizadas.</p>
+    </div>
+    <div class="procedure-box">
+      <div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Columnas recomendadas</div>
+      <p>Autor/Año, Título, Metodología, Muestra, Hallazgos principales, Limitaciones, Sesgos identificados, Relevancia para tu tema.</p>
+    </div>
+    <div class="prompt-box" role="region" aria-label="Prompt extracción">
+      <div class="prompt-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Prompt para crear matriz de literatura</div>
+      <button class="copy-btn" onclick="copyPrompt(this)" aria-label="Copiar prompt">Copiar</button>
+      <div class="prompt-text">Con los artículos que he subido, crea una tabla comparativa con las siguientes columnas:
+| Autor/Año | Metodología | Muestra | Hallazgos clave | Limitaciones | Sesgos |
+Luego:
+1. Identifica patrones comunes entre los hallazgos.
+2. Señala las contradicciones entre estudios.
+3. Sugiere qué metodologías no se han utilizado para este tema.
+Presenta los resultados en un Artifact visual.</div>
+    </div>
+    <div class="note-box" role="note">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <div><p><strong>Consejo clave:</strong> Utiliza la función de Artifacts de Claude para crear visualizaciones interactivas de las relaciones entre estudios, facilitando ver patrones ocultos en el texto.</p></div>
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="sec5" class="section" aria-labelledby="sec5-title">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <h2 class="section-title" id="sec5-title">Flujo de Trabajo de <span>Redacción Académica</span></h2>
+    </div>
+    <div class="card">
+      <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Método de embudo para superar el bloqueo del escritor</h3>
+      <p>Genera primero la estructura, desarrolla las secciones centrales, y deja la introducción para el final cuando ya tengas claridad sobre los hallazgos.</p>
+    </div>
+    <div class="workflow-timeline">
+      <div class="wf-step" data-step="1"><h4>Generar el esquema estructurado</h4><p>Solicita un esqueleto con: Introducción, Revisión de Literatura, Metodología, Resultados, Discusión, Conclusiones y Referencias.</p></div>
+      <div class="wf-step" data-step="2"><h4>Redactar las secciones centrales</h4><p>Comienza por Metodología y Revisión de Literatura, las secciones más "mecánicas" que establecen la base.</p></div>
+      <div class="wf-step" data-step="3"><h4>Desarrollar Resultados y Discusión</h4><p>Redacta los hallazgos y su interpretación conectándolos con la literatura revisada.</p></div>
+      <div class="wf-step" data-step="4"><h4>Escribir la Introducción al final</h4><p>Con claridad sobre los hallazgos, redacta una introducción que anticipe con precisión el contenido.</p></div>
+      <div class="wf-step" data-step="5"><h4>Ajustar tono y transiciones</h4><p>Usa Claude para mejorar la fluidez: conectores como "sin embargo", "por el contrario", "en consecuencia".</p></div>
+    </div>
+    <div class="prompt-box" role="region" aria-label="Prompt redacción">
+      <div class="prompt-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Prompt para ajuste de redacción</div>
+      <button class="copy-btn" onclick="copyPrompt(this)" aria-label="Copiar prompt">Copiar</button>
+      <div class="prompt-text">Revisa el siguiente párrafo de mi sección de [Metodología/Resultados/Discusión]:
+"[pega tu texto aquí]"
+Por favor:
+1. Mejora la fluidez y las transiciones entre ideas.
+2. Asegúrate de que el tono sea académico formal pero accesible.
+3. Verifica que cada afirmación esté conectada con evidencia.
+4. Sugiere conectores apropiados donde haya saltos lógicos.
+5. No cambies el sentido, solo mejora la forma.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="sec6" class="section" aria-labelledby="sec6-title">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <h2 class="section-title" id="sec6-title">Validación de <span>Citación y Ética</span></h2>
+    </div>
+    <div class="card orange-accent">
+      <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f3a100" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Mitigar el riesgo de alucinaciones</h3>
+      <p>Nunca aceptes sugerencias de la IA sin una evaluación crítica. La IA debe complementar tu pensamiento crítico, no sustituirlo. Tú eres el responsable final de decidir qué fuentes son confiables.</p>
+    </div>
+    <p style="font-weight:600; margin:16px 0 12px; color:var(--idc-gray-dark);">Lista de verificación para validación de fuentes:</p>
+    <ul class="checklist" role="list" aria-label="Lista de verificación">
+      <li onclick="toggleCheck(this)" role="checkbox" aria-checked="false" tabindex="0"><span class="check-icon"></span><span>Verificar que el artículo citado existe realmente en Scopus, PubMed o Google Scholar.</span></li>
+      <li onclick="toggleCheck(this)" role="checkbox" aria-checked="false" tabindex="0"><span class="check-icon"></span><span>Confirmar que autores, año y título coinciden exactamente con la fuente original.</span></li>
+      <li onclick="toggleCheck(this)" role="checkbox" aria-checked="false" tabindex="0"><span class="check-icon"></span><span>Comprobar el factor de impacto y el conteo de citas del estudio referenciado.</span></li>
+      <li onclick="toggleCheck(this)" role="checkbox" aria-checked="false" tabindex="0"><span class="check-icon"></span><span>Verificar que las conclusiones citadas correspondan realmente al contenido del artículo.</span></li>
+      <li onclick="toggleCheck(this)" role="checkbox" aria-checked="false" tabindex="0"><span class="check-icon"></span><span>Asegurar que la cita no es una "alucinación": un artículo inventado con datos plausibles pero falsos.</span></li>
+      <li onclick="toggleCheck(this)" role="checkbox" aria-checked="false" tabindex="0"><span class="check-icon"></span><span>Revisar que el formato de citación (APA 7, Vancouver) sea consistente en todo el documento.</span></li>
+    </ul>
+    <div class="note-box" role="note">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <div><p><strong>Nota fundamental:</strong> El investigador debe actuar como un "arquitecto" que diseña el conocimiento, no como un simple recolector de información.</p></div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: Ejemplos por Carrera -->
+  <section id="sec7" class="section" aria-labelledby="sec7-title">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <h2 class="section-title" id="sec7-title">Ejemplos Prácticos <span>por Carrera</span></h2>
+    </div>
+    <p style="margin-bottom:20px;">Cada carrera del IDC tiene líneas de investigación específicas. A continuación, ejemplos contextualizados para estudiantes y docentes.</p>
+    <div class="tabs-container">
+      <div class="tabs-header" role="tablist" aria-label="Carreras profesionales">
+        <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-interiores" id="btn-interiores" onclick="switchTab('interiores')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Interiores</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-publicitario" id="btn-publicitario" onclick="switchTab('publicitario')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> Publicitario</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-modas" id="btn-modas" onclick="switchTab('modas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46a2 2 0 00-1.34 2.23l2.1 12.32A2 2 0 006.35 19.5h11.3a2 2 0 001.97-1.49l2.1-12.32a2 2 0 00-1.34-2.23z"/></svg> Modas</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-audiovisual" id="btn-audiovisual" onclick="switchTab('audiovisual')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Audiovisual</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-interiores" role="tabpanel" aria-labelledby="btn-interiores">
+        <p style="font-weight:600; color:var(--idc-blue); margin-bottom:16px;">Líneas de investigación:</p>
+        <div class="research-grid">
+          <div class="research-item"><div class="ri-title">Sostenibilidad en el diseño de interiores</div><div class="ri-desc">Materiales ecológicos, economía circular, certificaciones LEED.</div></div>
+          <div class="research-item"><div class="ri-title">Diseño para espacios reducidos</div><div class="ri-desc">Optimización funcional en viviendas de interés social.</div></div>
+          <div class="research-item"><div class="ri-title">Tecnología y domótica</div><div class="ri-desc">IoT, iluminación inteligente y control ambiental automatizado.</div></div>
+          <div class="research-item"><div class="ri-title">Diseño inclusivo y accesible</div><div class="ri-desc">Normativa peruana de accesibilidad, diseño universal.</div></div>
+          <div class="research-item"><div class="ri-title">Bienestar y ergonomía</div><div class="ri-desc">Neuroarquitectura, cromaterapia en espacios de trabajo.</div></div>
+        </div>
+        <div class="example-box" style="margin-top:20px;"><div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg> Ejemplo para estudiantes</div><p><strong>Tema:</strong> "Impacto del uso de materiales reciclados en la percepción de calidad de espacios comerciales tipo café en Miraflores"</p><p><strong>PICO:</strong> ¿El uso de mobiliario fabricado con materiales reciclados (I) afecta la percepción de calidad y confort (O) en clientes de cafeterías en Miraflores (P) comparado con mobiliario convencional (C)?</p></div>
+        <div class="example-box"><div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg> Ejemplo para docentes</div><p><strong>Tema:</strong> "Integración de herramientas de realidad virtual en la enseñanza de diseño de interiores: efectos en la comprensión espacial"</p><p><strong>PICO:</strong> ¿El uso de herramientas VR (I) mejora la comprensión espacial y tridimensional (O) en estudiantes de Diseño de Interiores del IDC (P) en comparación con métodos de maquetería tradicional (C)?</p></div>
+      </div>
+
+      <div class="tab-panel" id="tab-publicitario" role="tabpanel" aria-labelledby="btn-publicitario">
+        <p style="font-weight:600; color:var(--idc-blue); margin-bottom:16px;">Líneas de investigación:</p>
+        <div class="research-grid">
+          <div class="research-item"><div class="ri-title">Estrategias de publicidad digital</div><div class="ri-desc">Marketing de contenidos, SEO visual, publicidad programática.</div></div>
+          <div class="research-item"><div class="ri-title">Psicología del color en publicidad</div><div class="ri-desc">Influencia cromática en decisiones de compra en contextos peruanos.</div></div>
+          <div class="research-item"><div class="ri-title">Publicidad sostenible</div><div class="ri-desc">Greenwashing vs. comunicación ambiental auténtica.</div></div>
+          <div class="research-item"><div class="ri-title">Innovación en publicidad interactiva</div><div class="ri-desc">Realidad aumentada, gamificación y experiencias inmersivas.</div></div>
+          <div class="research-item"><div class="ri-title">Identidad corporativa y branding</div><div class="ri-desc">Construcción de marca para PYMES, naming estratégico.</div></div>
+        </div>
+        <div class="example-box" style="margin-top:20px;"><div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg> Ejemplo para estudiantes</div><p><strong>Tema:</strong> "Efectividad de la psicología del color en empaques de productos naturales dirigidos a millennials en supermercados de Lima"</p><p><strong>PICO:</strong> ¿El uso de paletas cromáticas tierra y verde en empaques (I) incrementa la intención de compra (O) en consumidores de 25-35 años en supermercados limeños (P) frente a empaques con colores convencionales (C)?</p></div>
+        <div class="example-box"><div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg> Ejemplo para docentes</div><p><strong>Tema:</strong> "Uso de IA generativa como herramienta didáctica en la enseñanza de identidad corporativa"</p><p><strong>PICO:</strong> ¿La incorporación de IA generativa (Midjourney, DALL-E) en talleres de branding (I) mejora la calidad creativa y velocidad de iteración (O) en estudiantes de Diseño Publicitario del IDC (P) respecto a flujos exclusivamente manuales (C)?</p></div>
+      </div>
+
+      <div class="tab-panel" id="tab-modas" role="tabpanel" aria-labelledby="btn-modas">
+        <p style="font-weight:600; color:var(--idc-blue); margin-bottom:16px;">Líneas de investigación:</p>
+        <div class="research-grid">
+          <div class="research-item"><div class="ri-title">Moda sostenible y reciclaje textil</div><div class="ri-desc">Upcycling, tintes naturales, economía circular textil.</div></div>
+          <div class="research-item"><div class="ri-title">Innovación textil</div><div class="ri-desc">Tejidos inteligentes, biomateriales, impresión 3D.</div></div>
+          <div class="research-item"><div class="ri-title">Diseño de moda inclusivo</div><div class="ri-desc">Prendas adaptativas, tallas diversas, representación.</div></div>
+          <div class="research-item"><div class="ri-title">Tendencias y consumo responsable</div><div class="ri-desc">Fast fashion vs. slow fashion en el consumidor peruano.</div></div>
+          <div class="research-item"><div class="ri-title">Tecnología en la moda</div><div class="ri-desc">Probadores virtuales, patronaje digital, wearable technology.</div></div>
+        </div>
+        <div class="example-box" style="margin-top:20px;"><div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg> Ejemplo para estudiantes</div><p><strong>Tema:</strong> "Percepción del consumidor limeño sobre prendas confeccionadas con textiles reciclados de la industria pesquera"</p><p><strong>PICO:</strong> ¿Las prendas fabricadas con fibras recicladas de redes de pesca (I) generan la misma percepción de calidad (O) en consumidores de 20-40 años en Lima (P) que las prendas de algodón convencional (C)?</p></div>
+        <div class="example-box"><div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg> Ejemplo para docentes</div><p><strong>Tema:</strong> "Impacto de talleres de patronaje digital asistido por IA en competencias técnicas de estudiantes"</p><p><strong>PICO:</strong> ¿La implementación de software de patronaje digital con IA (CLO 3D, Browzwear) (I) acelera el desarrollo de competencias de moldería (O) en estudiantes del IDC (P) comparado con patronaje en papel (C)?</p></div>
+      </div>
+
+      <div class="tab-panel" id="tab-audiovisual" role="tabpanel" aria-labelledby="btn-audiovisual">
+        <p style="font-weight:600; color:var(--idc-blue); margin-bottom:16px;">Líneas de investigación:</p>
+        <div class="research-grid">
+          <div class="research-item"><div class="ri-title">Narrativas digitales y transmedia</div><div class="ri-desc">Storytelling multiplataforma, narrativas interactivas.</div></div>
+          <div class="research-item"><div class="ri-title">Cine y documental social</div><div class="ri-desc">Documentalismo participativo, representación de comunidades peruanas.</div></div>
+          <div class="research-item"><div class="ri-title">Innovación en postproducción</div><div class="ri-desc">IA en edición, color grading automatizado, VFX accesibles.</div></div>
+          <div class="research-item"><div class="ri-title">Producción de bajo presupuesto</div><div class="ri-desc">Microcinema, producción con smartphones.</div></div>
+          <div class="research-item"><div class="ri-title">Plataformas digitales</div><div class="ri-desc">YouTube, TikTok y streaming como canales de distribución.</div></div>
+        </div>
+        <div class="example-box" style="margin-top:20px;"><div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg> Ejemplo para estudiantes</div><p><strong>Tema:</strong> "Estrategias narrativas transmedia en la promoción cultural de festividades peruanas para audiencias de TikTok"</p><p><strong>PICO:</strong> ¿El uso de narrativas transmedia (I) incrementa el alcance y engagement cultural (O) en contenido sobre festividades peruanas para jóvenes de 16-25 años en TikTok (P) comparado con video convencional (C)?</p></div>
+        <div class="example-box"><div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg> Ejemplo para docentes</div><p><strong>Tema:</strong> "Eficacia de IA generativa en la postproducción audiovisual: evaluación del aprendizaje en nivel técnico superior"</p><p><strong>PICO:</strong> ¿El uso de IA para color grading y edición automatizada (Runway, DaVinci AI) (I) reduce tiempos de postproducción y mejora calidad técnica (O) en proyectos de estudiantes del IDC (P) en comparación con flujos manuales (C)?</p></div>
+      </div>
+    </div>
+
+    <h3 style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;color:var(--idc-gray-dark);margin:32px 0 16px;">Líneas de Investigación <span style="color:var(--idc-orange);">Transversales Institucionales</span></h3>
+    <div class="transversal-grid">
+      <div class="trans-item"><div class="trans-num">1</div><p>Sostenibilidad ambiental y cambio climático</p></div>
+      <div class="trans-item"><div class="trans-num">2</div><p>Transformación digital e innovación tecnológica</p></div>
+      <div class="trans-item"><div class="trans-num">3</div><p>Identidad cultural e interculturalidad</p></div>
+      <div class="trans-item"><div class="trans-num">4</div><p>Emprendimiento y gestión de proyectos creativos</p></div>
+      <div class="trans-item"><div class="trans-num">5</div><p>Educación, comunicación y cambio social</p></div>
+      <div class="trans-item"><div class="trans-num">6</div><p>Inclusión, accesibilidad y bienestar social</p></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 8: MÉTODOS DE INVESTIGACIÓN CON EJEMPLOS POR CARRERA
+       ============================================================ -->
+  <section id="sec8" class="section" aria-labelledby="sec8-title">
+    <div class="section-header">
+      <div class="section-num">8</div>
+      <h2 class="section-title" id="sec8-title">Métodos de <span>Investigación</span></h2>
+    </div>
+
+    <div class="card">
+      <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg> Enfoques Cuantitativo y Cualitativo con Ejemplos Aplicados</h3>
+      <p>La elección del método depende de la naturaleza de tu pregunta. Haz clic en cada método para ver ejemplos prácticos contextualizados para las 4 carreras del IDC. Los colores identifican cada carrera: <span style="color:var(--idc-blue);font-weight:700;">Interiores</span>, <span style="color:#b37800;font-weight:700;">Publicitario</span>, <span style="color:var(--green);font-weight:700;">Modas</span>, <span style="color:var(--purple);font-weight:700;">Audiovisual</span>.</p>
+    </div>
+
+    <div class="methods-full">
+
+      <!-- ========== CUANTITATIVOS ========== -->
+      <h3 class="mf-heading quant">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <div>Métodos Cuantitativos<span>Enfoque: Números, medición y análisis estadístico. Ideales para hipótesis, patrones y relaciones cuantificables.</span></div>
+      </h3>
+
+      <!-- Q1: Experimental -->
+      <div class="acc-card" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <span class="acc-num">1</span>
+          <div class="acc-info"><h4>Investigación experimental</h4><p>Manipula variables para probar causa y efecto.</p></div>
+          <svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body"><div class="acc-examples">
+          <div class="acc-ex int"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> Diseño de Interiores</div><p>Comparar dos configuraciones de iluminación (LED cálida vs. fría) en un coworking y medir la productividad de los usuarios mediante registro de tareas completadas por hora durante 4 semanas.</p></div>
+          <div class="acc-ex pub"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> Diseño Publicitario</div><p>Crear dos versiones de un anuncio digital (con y sin realidad aumentada) y medir la tasa de clics y tiempo de interacción en una muestra de 500 usuarios en redes sociales.</p></div>
+          <div class="acc-ex mod"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46"/></svg> Diseño de Modas</div><p>Presentar prendas idénticas con etiquetas "material reciclado" y "material convencional" a dos grupos de consumidores y medir la disposición de pago en cada caso.</p></div>
+          <div class="acc-ex aud"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Comunicación Audiovisual</div><p>Producir dos versiones de un cortometraje (color grading manual vs. asistido por IA) y evaluar la percepción de calidad visual mediante una escala Likert con 120 espectadores.</p></div>
+        </div></div>
+      </div>
+
+      <!-- Q2: Encuestas -->
+      <div class="acc-card" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <span class="acc-num">2</span>
+          <div class="acc-info"><h4>Encuestas y cuestionarios</h4><p>Recopila datos de grandes grupos utilizando formularios estructurados.</p></div>
+          <svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body"><div class="acc-examples">
+          <div class="acc-ex int"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> Diseño de Interiores</div><p>Encuesta a 300 residentes de departamentos en Lima sobre satisfacción con el diseño de espacios reducidos: distribución, almacenamiento y percepción de amplitud.</p></div>
+          <div class="acc-ex pub"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> Diseño Publicitario</div><p>Cuestionario a 400 jóvenes de 18-25 años sobre reconocimiento de marca y percepción de autenticidad en campañas de publicidad sostenible vs. convencional en Instagram.</p></div>
+          <div class="acc-ex mod"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46"/></svg> Diseño de Modas</div><p>Encuesta digital a 500 consumidores sobre hábitos de compra de moda: frecuencia, criterios de elección, disposición a pagar más por prendas ecológicas y conocimiento de slow fashion.</p></div>
+          <div class="acc-ex aud"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Comunicación Audiovisual</div><p>Cuestionario a 350 usuarios de plataformas de streaming sobre preferencias de formatos narrativos: documental interactivo vs. lineal, series cortas vs. largometrajes.</p></div>
+        </div></div>
+      </div>
+
+      <!-- Q3: Longitudinales -->
+      <div class="acc-card" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <span class="acc-num">3</span>
+          <div class="acc-info"><h4>Estudios longitudinales</h4><p>Observa los mismos sujetos a lo largo del tiempo para seguir cambios.</p></div>
+          <svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body"><div class="acc-examples">
+          <div class="acc-ex int"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> Diseño de Interiores</div><p>Seguir durante 12 meses el nivel de satisfacción y bienestar de empleados en una oficina remodelada con principios de neuroarquitectura, midiendo productividad trimestralmente.</p></div>
+          <div class="acc-ex pub"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> Diseño Publicitario</div><p>Monitorear la evolución del brand equity de una PYME peruana durante 6 meses tras implementar una nueva identidad visual diseñada por estudiantes del IDC.</p></div>
+          <div class="acc-ex mod"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46"/></svg> Diseño de Modas</div><p>Rastrear durante 2 semestres cómo evoluciona la percepción del consumo responsable de moda en estudiantes universitarios limeños expuestos a campañas de concientización.</p></div>
+          <div class="acc-ex aud"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Comunicación Audiovisual</div><p>Seguir durante un año el crecimiento y engagement de un canal de YouTube educativo sobre patrimonio cultural peruano, analizando métricas mensuales de retención.</p></div>
+        </div></div>
+      </div>
+
+      <!-- Q4: Transversal -->
+      <div class="acc-card" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <span class="acc-num">4</span>
+          <div class="acc-info"><h4>Estudio transversal</h4><p>Analiza datos en un momento dado para obtener información poblacional.</p></div>
+          <svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body"><div class="acc-examples">
+          <div class="acc-ex int"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> Diseño de Interiores</div><p>Relevar en un momento dado el estado de accesibilidad (rampas, señalética, anchos de paso) en 50 locales comerciales del Centro Histórico de Lima según normativa peruana vigente.</p></div>
+          <div class="acc-ex pub"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> Diseño Publicitario</div><p>Captura instantánea del uso de colores en los 100 empaques más vendidos en supermercados limeños, clasificados por categoría de producto y público objetivo.</p></div>
+          <div class="acc-ex mod"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46"/></svg> Diseño de Modas</div><p>Encuesta puntual a 400 mujeres de 20-40 años sobre su percepción actual de la moda inclusiva: disponibilidad de tallas, representación en publicidad y barreras de acceso.</p></div>
+          <div class="acc-ex aud"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Comunicación Audiovisual</div><p>Análisis de los 50 videos más vistos de creadores peruanos en TikTok en una semana específica: duración promedio, técnicas narrativas empleadas y tasa de engagement.</p></div>
+        </div></div>
+      </div>
+
+      <!-- Q5: Correlacional -->
+      <div class="acc-card" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <span class="acc-num">5</span>
+          <div class="acc-info"><h4>Investigación correlacional</h4><p>Mide las relaciones entre dos o más variables.</p></div>
+          <svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body"><div class="acc-examples">
+          <div class="acc-ex int"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> Diseño de Interiores</div><p>Medir si existe correlación entre la cantidad de luz natural en espacios de trabajo y los niveles reportados de estrés laboral en oficinas de San Isidro, Lima.</p></div>
+          <div class="acc-ex pub"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> Diseño Publicitario</div><p>Analizar la correlación entre la saturación cromática de anuncios en Instagram y la tasa de conversión en tiendas de moda peruana dirigidas a centennials.</p></div>
+          <div class="acc-ex mod"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46"/></svg> Diseño de Modas</div><p>Evaluar la relación entre el conocimiento sobre impacto ambiental de la industria textil y la disposición real de compra de moda sostenible en universitarios limeños.</p></div>
+          <div class="acc-ex aud"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Comunicación Audiovisual</div><p>Medir la correlación entre la duración de videos en TikTok y el nivel de engagement (likes, shares, comentarios) en contenido cultural peruano.</p></div>
+        </div></div>
+      </div>
+
+      <!-- Q6: Comparación causal -->
+      <div class="acc-card" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <span class="acc-num">6</span>
+          <div class="acc-info"><h4>Comparación causal</h4><p>Compara dos grupos para identificar patrones de causa y efecto.</p></div>
+          <svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body"><div class="acc-examples">
+          <div class="acc-ex int"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> Diseño de Interiores</div><p>Comparar niveles de satisfacción entre usuarios de espacios comerciales con domótica instalada y sin ella, en centros comerciales similares de Lima Norte y Lima Sur.</p></div>
+          <div class="acc-ex pub"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> Diseño Publicitario</div><p>Comparar la recordación de marca en consumidores expuestos a publicidad interactiva gamificada versus publicidad estática tradicional en puntos de venta de Gamarra.</p></div>
+          <div class="acc-ex mod"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46"/></svg> Diseño de Modas</div><p>Comparar la calidad de patronaje entre estudiantes que usan software de patronaje digital (CLO 3D) y estudiantes que trabajan exclusivamente con métodos manuales.</p></div>
+          <div class="acc-ex aud"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Comunicación Audiovisual</div><p>Comparar la calidad técnica y tiempos de entrega entre proyectos audiovisuales producidos con equipos profesionales vs. producidos íntegramente con smartphones.</p></div>
+        </div></div>
+      </div>
+
+      <!-- Q7: Meta-análisis -->
+      <div class="acc-card" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <span class="acc-num">7</span>
+          <div class="acc-info"><h4>Meta-análisis</h4><p>Combina múltiples estudios para revelar tendencias generales.</p></div>
+          <svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body"><div class="acc-examples">
+          <div class="acc-ex int"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> Diseño de Interiores</div><p>Sintetizar 30 estudios sobre el impacto de la biofilia (plantas, materiales naturales, agua) en el bienestar de usuarios de espacios interiores comerciales a nivel global.</p></div>
+          <div class="acc-ex pub"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> Diseño Publicitario</div><p>Integrar hallazgos de 25 investigaciones sobre psicología del color en publicidad digital para determinar qué paletas cromáticas generan mayor conversión por sector.</p></div>
+          <div class="acc-ex mod"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46"/></svg> Diseño de Modas</div><p>Compilar 20 estudios sobre la disposición de pago por moda sostenible en mercados emergentes de Latinoamérica para identificar factores determinantes comunes.</p></div>
+          <div class="acc-ex aud"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Comunicación Audiovisual</div><p>Combinar resultados de 15 estudios sobre el impacto del documental social en la percepción pública de problemas comunitarios en países en desarrollo.</p></div>
+        </div></div>
+      </div>
+
+      <!-- Q8: Cuasi-experimentos -->
+      <div class="acc-card" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <span class="acc-num">8</span>
+          <div class="acc-info"><h4>Cuasi-experimentos</h4><p>Imita experimentos pero sin asignación aleatoria en grupo.</p></div>
+          <svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body"><div class="acc-examples">
+          <div class="acc-ex int"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> Diseño de Interiores</div><p>Evaluar el efecto de una intervención de rediseño ergonómico en una sala de clases del IDC, comparando rendimiento académico antes y después sin poder aleatorizar los grupos.</p></div>
+          <div class="acc-ex pub"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> Diseño Publicitario</div><p>Comparar el aprendizaje de branding entre dos secciones del IDC: una usando IA generativa para iteración de logos y otra con métodos manuales, sin poder asignar aleatoriamente.</p></div>
+          <div class="acc-ex mod"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46"/></svg> Diseño de Modas</div><p>Comparar habilidades de patronaje entre el turno mañana (con software digital) y turno noche (método tradicional) del IDC, midiendo precisión y velocidad de producción.</p></div>
+          <div class="acc-ex aud"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Comunicación Audiovisual</div><p>Medir la calidad de postproducción entre dos secciones: una capacitada en herramientas de IA (Runway) y otra con flujo tradicional (Premiere), sin aleatorización de estudiantes.</p></div>
+        </div></div>
+      </div>
+
+      <div style="background:#f8f9fb;padding:14px 20px;border-radius:0 0 var(--idc-radius) var(--idc-radius);font-size:0.88rem;font-weight:600;color:var(--idc-blue);display:flex;align-items:center;gap:8px;border-top:2px solid var(--idc-blue);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+        Usa métodos cuantitativos cuando quieras datos medibles y generalizables.
+      </div>
+
+      <!-- ========== CUALITATIVOS ========== -->
+      <h3 class="mf-heading quali">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        <div>Métodos Cualitativos<span>Enfoque: Significados, experiencias y contexto. Ideales para comprender comportamientos, emociones y percepciones.</span></div>
+      </h3>
+
+      <!-- C1: Estudio de caso -->
+      <div class="acc-card quali-border" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <span class="acc-num">1</span>
+          <div class="acc-info"><h4>Estudio de caso</h4><p>Profundiza en una persona, organización o evento específico.</p></div>
+          <svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body"><div class="acc-examples">
+          <div class="acc-ex int"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> Diseño de Interiores</div><p>Analizar en profundidad el proceso de diseño, ejecución y recepción de un restaurante limeño premiado por su diseño sostenible: materiales, costos, satisfacción del cliente y huella ambiental.</p></div>
+          <div class="acc-ex pub"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> Diseño Publicitario</div><p>Estudiar el proceso completo de rebranding de una marca peruana (ej. Inca Kola, Wong): desde el brief creativo hasta el impacto en ventas y percepción de los consumidores.</p></div>
+          <div class="acc-ex mod"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46"/></svg> Diseño de Modas</div><p>Documentar el caso de un emprendimiento peruano de moda sostenible (ej. Killa Etnika): modelo de negocio, cadena de suministro, impacto social y desafíos de crecimiento.</p></div>
+          <div class="acc-ex aud"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Comunicación Audiovisual</div><p>Analizar la producción, distribución y recepción de un documental social peruano independiente: decisiones narrativas, presupuesto, alcance en festivales e impacto comunitario.</p></div>
+        </div></div>
+      </div>
+
+      <!-- C2: Etnografía -->
+      <div class="acc-card quali-border" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <span class="acc-num">2</span>
+          <div class="acc-info"><h4>Etnografía</h4><p>Estudio inmersivo de culturas o comunidades a través de la observación.</p></div>
+          <svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body"><div class="acc-examples">
+          <div class="acc-ex int"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> Diseño de Interiores</div><p>Inmersión de 3 meses en un mercado tradicional limeño (ej. Surquillo) para documentar cómo los vendedores adaptan y personalizan sus puestos con recursos limitados.</p></div>
+          <div class="acc-ex pub"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> Diseño Publicitario</div><p>Observación participante en una agencia de publicidad limeña durante 2 meses para documentar los rituales creativos, dinámicas de equipo y toma de decisiones de diseño.</p></div>
+          <div class="acc-ex mod"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46"/></svg> Diseño de Modas</div><p>Inmersión en una comunidad de tejedoras andinas (ej. Chinchero, Cusco) para documentar técnicas tradicionales de teñido natural, significados simbólicos de los patrones y transmisión de conocimiento.</p></div>
+          <div class="acc-ex aud"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Comunicación Audiovisual</div><p>Vivir durante 1 mes con una comunidad de creadores de contenido en YouTube Perú para documentar sus rutinas de producción, relaciones con audiencias y estrategias de monetización.</p></div>
+        </div></div>
+      </div>
+
+      <!-- C3: Fenomenología -->
+      <div class="acc-card quali-border" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <span class="acc-num">3</span>
+          <div class="acc-info"><h4>Fenomenología</h4><p>Explora las experiencias y perspectivas vividas de las personas.</p></div>
+          <svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body"><div class="acc-examples">
+          <div class="acc-ex int"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> Diseño de Interiores</div><p>Entrevistas en profundidad a 12 personas con discapacidad motriz sobre su experiencia vivida al navegar espacios comerciales en Lima: barreras, emociones y estrategias de adaptación.</p></div>
+          <div class="acc-ex pub"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> Diseño Publicitario</div><p>Explorar las experiencias vividas de consumidores peruanos al interactuar por primera vez con publicidad en realidad aumentada: sorpresa, confusión, deleite y decisión de compra.</p></div>
+          <div class="acc-ex mod"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46"/></svg> Diseño de Modas</div><p>Entrevistas a 10 mujeres de talla grande sobre su experiencia al buscar ropa en tiendas de Lima: emociones, frustración, autoestima y expectativas de la industria.</p></div>
+          <div class="acc-ex aud"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Comunicación Audiovisual</div><p>Explorar la experiencia emocional de espectadores de documentales sobre conflictos sociales peruanos: qué sienten, cómo procesan las imágenes y si cambian su perspectiva.</p></div>
+        </div></div>
+      </div>
+
+      <!-- C4: Histórica -->
+      <div class="acc-card quali-border" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <span class="acc-num">4</span>
+          <div class="acc-info"><h4>Investigación histórica</h4><p>Estudia eventos pasados para explicar patrones o predecir resultados.</p></div>
+          <svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body"><div class="acc-examples">
+          <div class="acc-ex int"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> Diseño de Interiores</div><p>Rastrear la evolución de la vivienda social en Lima (1950-2025): cómo ha cambiado la distribución de espacios interiores, los materiales y la relación m² por habitante.</p></div>
+          <div class="acc-ex pub"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> Diseño Publicitario</div><p>Documentar la evolución de la identidad visual de marcas peruanas emblemáticas durante los últimos 50 años: cambios estéticos, influencias globales y adaptaciones locales.</p></div>
+          <div class="acc-ex mod"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46"/></svg> Diseño de Modas</div><p>Investigar la historia del tejido en telar de cintura en el Perú prehispánico y su influencia en las tendencias contemporáneas de moda peruana con identidad cultural.</p></div>
+          <div class="acc-ex aud"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Comunicación Audiovisual</div><p>Analizar la evolución del cine peruano independiente (1990-2025): tecnologías utilizadas, temas recurrentes, modelos de financiamiento y reconocimiento internacional.</p></div>
+        </div></div>
+      </div>
+
+      <!-- C5: Análisis de contenido -->
+      <div class="acc-card quali-border" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <span class="acc-num">5</span>
+          <div class="acc-info"><h4>Análisis de contenido</h4><p>Analiza texto, medios o comunicación para encontrar temas recurrentes.</p></div>
+          <svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body"><div class="acc-examples">
+          <div class="acc-ex int"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> Diseño de Interiores</div><p>Analizar 200 publicaciones de Pinterest y revistas especializadas para identificar las tendencias dominantes en diseño de interiores para espacios reducidos en Latinoamérica.</p></div>
+          <div class="acc-ex pub"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> Diseño Publicitario</div><p>Analizar 100 campañas publicitarias premiadas en El Ojo de Iberoamérica para clasificar los recursos retóricos visuales más utilizados y su efectividad narrativa.</p></div>
+          <div class="acc-ex mod"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46"/></svg> Diseño de Modas</div><p>Analizar la representación de diversidad corporal en los feeds de Instagram de las 20 marcas de moda más seguidas en Perú: tallas mostradas, etnias y estereotipos.</p></div>
+          <div class="acc-ex aud"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Comunicación Audiovisual</div><p>Analizar las narrativas y estereotipos sobre comunidades amazónicas en 30 documentales peruanos producidos en la última década: voz, representación y agencia narrativa.</p></div>
+        </div></div>
+      </div>
+
+      <!-- C6: Teoría fundamentada -->
+      <div class="acc-card quali-border" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <span class="acc-num">6</span>
+          <div class="acc-info"><h4>Teoría fundamentada</h4><p>Construye nuevas teorías a partir de datos cualitativos recogidos.</p></div>
+          <svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body"><div class="acc-examples">
+          <div class="acc-ex int"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> Diseño de Interiores</div><p>A partir de entrevistas a 20 diseñadores de interiores peruanos, construir una teoría sobre cómo negocian entre las demandas del cliente y los principios de sostenibilidad.</p></div>
+          <div class="acc-ex pub"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> Diseño Publicitario</div><p>Entrevistar a 15 directores creativos peruanos para construir una teoría emergente sobre cómo la IA generativa está transformando el proceso creativo publicitario.</p></div>
+          <div class="acc-ex mod"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46"/></svg> Diseño de Modas</div><p>A partir de entrevistas a 18 emprendedores de moda sostenible en Lima, generar una teoría sobre las barreras y facilitadores para la adopción de prácticas circulares.</p></div>
+          <div class="acc-ex aud"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Comunicación Audiovisual</div><p>Entrevistar a 15 documentalistas peruanos independientes para construir una teoría sobre cómo eligen temas sociales, negocian con comunidades y distribuyen sus obras.</p></div>
+        </div></div>
+      </div>
+
+      <!-- C7: Investigación-Acción -->
+      <div class="acc-card quali-border" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <span class="acc-num">7</span>
+          <div class="acc-info"><h4>Investigación-Acción</h4><p>Resolución colaborativa de problemas orientada al cambio práctico.</p></div>
+          <svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body"><div class="acc-examples">
+          <div class="acc-ex int"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> Diseño de Interiores</div><p>Trabajar con vecinos de un asentamiento humano de Lima para co-diseñar y ejecutar mejoras en un espacio comunitario, documentando ciclos iterativos de diseño-acción-reflexión.</p></div>
+          <div class="acc-ex pub"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> Diseño Publicitario</div><p>Colaborar con una ONG peruana para diseñar, implementar y evaluar iterativamente una campaña de comunicación social contra el trabajo infantil en zonas rurales.</p></div>
+          <div class="acc-ex mod"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46"/></svg> Diseño de Modas</div><p>Trabajar con artesanas textiles de Ayacucho para co-crear una colección que fusione técnicas ancestrales con diseño contemporáneo, documentando el proceso colaborativo.</p></div>
+          <div class="acc-ex aud"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Comunicación Audiovisual</div><p>Co-producir un documental participativo con una comunidad ribereña amazónica, donde los propios habitantes filman, narran y deciden qué historias contar sobre su territorio.</p></div>
+        </div></div>
+      </div>
+
+      <!-- C8: Observacional -->
+      <div class="acc-card quali-border" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <span class="acc-num">8</span>
+          <div class="acc-info"><h4>Investigación observacional</h4><p>Observa personas o eventos en entornos naturales sin interferencias.</p></div>
+          <svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body"><div class="acc-examples">
+          <div class="acc-ex int"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> Diseño de Interiores</div><p>Observar durante 2 semanas cómo los clientes se desplazan naturalmente por una tienda departamental, registrando rutas, puntos de parada y zonas ignoradas para optimizar el diseño.</p></div>
+          <div class="acc-ex pub"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> Diseño Publicitario</div><p>Observar el comportamiento de peatones frente a 10 paneles publicitarios en avenidas de Lima: tiempo de mirada, detención, interacción con el celular y dirección visual.</p></div>
+          <div class="acc-ex mod"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2 12 5.5 8 2l-4.38 1.46"/></svg> Diseño de Modas</div><p>Observar el comportamiento de compra en tiendas de fast fashion de Gamarra: qué tocan primero, cómo evalúan calidad, cuánto tiempo pasan por sección y decisión final.</p></div>
+          <div class="acc-ex aud"><div class="acc-ex-career"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Comunicación Audiovisual</div><p>Observar las reacciones de una audiencia durante la proyección de un cortometraje social: expresiones faciales, lenguaje corporal, momentos de atención y distracción.</p></div>
+        </div></div>
+      </div>
+
+      <div style="background:#f8f9fb;padding:14px 20px;border-radius:0 0 var(--idc-radius) var(--idc-radius);font-size:0.88rem;font-weight:600;color:var(--purple);display:flex;align-items:center;gap:8px;border-top:2px solid var(--purple);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+        Usa métodos cualitativos cuando quieras explorar profundidad, significado y experiencias humanas.
+      </div>
+
+    </div>
+
+    <div class="prompt-box" role="region" aria-label="Prompt para elegir método" style="margin-top:28px;">
+      <div class="prompt-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Prompt para seleccionar método</div>
+      <button class="copy-btn" onclick="copyPrompt(this)" aria-label="Copiar prompt">Copiar</button>
+      <div class="prompt-text">Mi pregunta de investigación es: [pega tu pregunta PICO aquí].
+Mi carrera es: [Diseño de Interiores / Publicitario / Modas / Comunicación Audiovisual].
+Por favor:
+1. Recomienda el método de investigación más adecuado (cuantitativo, cualitativo o mixto).
+2. Justifica tu elección según la naturaleza de mi pregunta.
+3. Sugiere instrumentos de recolección de datos específicos.
+4. Indica el tamaño de muestra recomendado.
+5. Señala posibles limitaciones metodológicas y cómo mitigarlas.</div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 9 (NEW): CLAUDE PASO A PASO
+       ============================================================ -->
+  <section id="sec9" class="section" aria-labelledby="sec9-title">
+    <div class="section-header">
+      <div class="section-num">9</div>
+      <h2 class="section-title" id="sec9-title">Cómo Usar Claude: <span>6 Pasos Prácticos</span></h2>
+    </div>
+
+    <div class="card">
+      <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg> Flujo completo de trabajo en Claude para investigación</h3>
+      <p>Claude ofrece un ecosistema completo de herramientas que, configuradas correctamente, transforman tu flujo de investigación. Sigue estos 6 pasos para aprovechar al máximo la plataforma.</p>
+    </div>
+
+    <div class="claude-steps">
+
+      <div class="cs-step">
+        <div class="cs-step-num"><span class="num">1</span><span class="label">Paso</span></div>
+        <div class="cs-step-body">
+          <h4><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--idc-blue)" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg> Crea un Proyecto de Investigación como base</h4>
+          <p>Ve a "Proyectos" y crea uno por cada capítulo de tesis o tema de trabajo (el plan gratuito permite hasta 5). Sube tus PDFs fundamentales, borradores y conjuntos de datos.</p>
+          <div class="cs-action"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Establece la instrucción permanente del proyecto</div>
+          <div class="prompt-box" style="margin-top:12px;">
+            <div class="prompt-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Instrucción del proyecto</div>
+            <button class="copy-btn" onclick="copyPrompt(this)" aria-label="Copiar">Copiar</button>
+            <div class="prompt-text">"Actúa como un supervisor académico riguroso. Señala las afirmaciones inciertas. Mantén un tono erudito durante todo el tiempo."</div>
+          </div>
+          <p style="margin-top:8px; font-size:0.88rem; color:var(--idc-gray-mid);">Ahora cada conversación dentro de ese proyecto tiene tus materiales y reglas integrados, sin que nunca vuelvas a explicar tu contexto.</p>
+        </div>
+      </div>
+
+      <div class="cs-step">
+        <div class="cs-step-num"><span class="num">2</span><span class="label">Paso</span></div>
+        <div class="cs-step-body">
+          <h4><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--idc-orange)" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Sube e Interroga tus Documentos</h4>
+          <p>El plan gratuito soporta PDF, DOCX, CSV, TXT y más, subidos directamente al chat. Puedes hacer preguntas cruzadas entre múltiples documentos simultáneamente.</p>
+          <div class="cs-action"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Sube tu borrador y pide análisis comparativo</div>
+          <div class="prompt-box" style="margin-top:12px;">
+            <div class="prompt-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Ejemplo de prompt</div>
+            <button class="copy-btn" onclick="copyPrompt(this)" aria-label="Copiar">Copiar</button>
+            <div class="prompt-text">"Identifica las lagunas en mi revisión bibliográfica en comparación con estas fuentes subidas"</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cs-step">
+        <div class="cs-step-num"><span class="num">3</span><span class="label">Paso</span></div>
+        <div class="cs-step-body">
+          <h4><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#28a745" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg> Utiliza la Búsqueda Web para Descubrimiento de Fuentes</h4>
+          <p>Activa el icono de búsqueda antes de escribir tu consulta. Claude buscará en la web en tiempo real para encontrar estudios recientes y fuentes relevantes.</p>
+          <div class="cs-action"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Descubrimiento de primera pasada</div>
+          <div class="prompt-box" style="margin-top:12px;">
+            <div class="prompt-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Ejemplo de búsqueda</div>
+            <button class="copy-btn" onclick="copyPrompt(this)" aria-label="Copiar">Copiar</button>
+            <div class="prompt-text">"Encuentra estudios recientes revisados por pares sobre [tu tema] publicados después de 2022"</div>
+          </div>
+          <div class="note-box" style="margin-top:12px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div><p><strong>Importante:</strong> Usa esto como herramienta de descubrimiento, luego verifica a través de Scopus o Web of Science antes de finalizar las citas.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cs-step">
+        <div class="cs-step-num"><span class="num">4</span><span class="label">Paso</span></div>
+        <div class="cs-step-body">
+          <h4><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg> Conecta tus Herramientas de Investigación</h4>
+          <p>Los conectores permiten a Claude acceder a tus aplicaciones y servicios. Ve a Personalizar, luego a Conectores para configurarlos.</p>
+          <div class="cs-tools">
+            <span class="cs-tool-tag">Google Drive</span>
+            <span class="cs-tool-tag">Gmail</span>
+            <span class="cs-tool-tag">Google Calendar</span>
+            <span class="cs-tool-tag">Notion</span>
+            <span class="cs-tool-tag">Slack</span>
+            <span class="cs-tool-tag">Gamma</span>
+            <span class="cs-tool-tag">Zapier</span>
+          </div>
+          <p style="margin-top:10px; font-size:0.88rem; color:var(--idc-gray-mid);">En lugar de simplemente suministrar texto para copiar, Claude puede trabajar directamente dentro de las herramientas que ya usas.</p>
+        </div>
+      </div>
+
+      <div class="cs-step">
+        <div class="cs-step-num"><span class="num">5</span><span class="label">Paso</span></div>
+        <div class="cs-step-body">
+          <h4><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e74c3c" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg> Desarrolla Habilidades para Flujos de Trabajo Repetibles</h4>
+          <p>Las Habilidades son conjuntos de instrucciones reutilizables que enseñan a Claude a realizar tareas específicas de forma constante. Ve a Personalizar, luego a Habilidades y activa las opciones integradas, o construye las tuyas propias.</p>
+          <div class="example-box" style="margin-top:12px;">
+            <div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg> Ejemplo de habilidad personalizada</div>
+            <p>Un flujo de trabajo de "revisión por pares" que siempre verifica: lagunas metodológicas, tamaño de muestra, rigor estadístico y coherencia con el marco teórico. Una vez guardado, Claude invoca automáticamente la habilidad correcta cuando la tarea coincide.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="cs-step">
+        <div class="cs-step-num"><span class="num">6</span><span class="label">Paso</span></div>
+        <div class="cs-step-body">
+          <h4><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#17a2b8" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="3" x2="9" y2="21"/></svg> Visualiza tus Hallazgos con Artefactos</h4>
+          <p>No te limites a leer tu síntesis: mapéala visualmente. Artefactos abre un panel interactivo en vivo, sin necesidad de programación, que se genera en menos de 60 segundos.</p>
+          <div class="cs-action"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Genera visualizaciones interactivas</div>
+          <div class="prompt-box" style="margin-top:12px;">
+            <div class="prompt-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Ejemplo de prompt</div>
+            <button class="copy-btn" onclick="copyPrompt(this)" aria-label="Copiar">Copiar</button>
+            <div class="prompt-text">"Crea una tabla visual comparando las metodologías de investigación de estos 6 artículos"</div>
+          </div>
+          <div class="note-box" style="margin-top:12px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div><p><strong>Verificación obligatoria:</strong> Siempre revisa manualmente tu lista final de citas. Claude utiliza búsqueda web, no una base de datos académica curada. Ocasionalmente pueden surgir referencias no verificables.</p></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 10: ESTADÍSTICAS COMPARATIVAS (antes sec8)
+       ============================================================ -->
+  <section id="sec10" class="section" aria-labelledby="sec10-title">
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <h2 class="section-title" id="sec10-title">Impacto Comparativo: <span>Con IA vs. Sin IA</span></h2>
+    </div>
+    <div class="card">
+      <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Mejoras cuantificables en el proceso de investigación</h3>
+      <p>Los siguientes gráficos muestran las diferencias estimadas entre procesos de investigación tradicionales y aquellos asistidos por herramientas de IA como Claude, basados en indicadores clave de productividad y calidad académica.</p>
+    </div>
+    <div class="chart-row">
+      <div class="chart-wrapper">
+        <h4>Tiempo promedio por fase de investigación (en horas)</h4>
+        <div class="chart-canvas-wrap"><canvas id="chartTime"></canvas></div>
+      </div>
+      <div class="chart-wrapper">
+        <h4>Calidad de outputs académicos (escala 1-10)</h4>
+        <div class="chart-canvas-wrap"><canvas id="chartQuality"></canvas></div>
+      </div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-wrapper">
+        <h4>Artículos revisados por semana según carrera</h4>
+        <div class="chart-canvas-wrap"><canvas id="chartArticles"></canvas></div>
+      </div>
+      <div class="chart-wrapper">
+        <h4>Nivel de confianza en fuentes verificadas (%)</h4>
+        <div class="chart-canvas-wrap"><canvas id="chartConfidence"></canvas></div>
+      </div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-wrapper">
+        <h4>Mejora porcentual por fase con uso de Claude</h4>
+        <div class="chart-canvas-wrap"><canvas id="chartImprovement"></canvas></div>
+      </div>
+      <div class="chart-wrapper">
+        <h4>Adopción de métodos de investigación por carrera</h4>
+        <div class="chart-canvas-wrap"><canvas id="chartMethods"></canvas></div>
+      </div>
+    </div>
+    <div class="note-box" role="note">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <div><p><strong>Nota metodológica:</strong> Estos datos son estimaciones basadas en literatura reciente sobre productividad académica asistida por IA en contextos de educación superior. Los resultados reales variarán según el nivel de experiencia del usuario y la complejidad de la investigación.</p></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer" role="contentinfo">
+  <img src="Logo_IDCblanco.png" width="221" height="83" alt="Logo_IDCblanco"/>
+  <div class="divider"></div>
+  <h3>UNIDAD DE INVESTIGACIÓN DEL IDC</h3>
+  <p>Instituto de Educación Superior Público Diseño y Comunicación</p>
+  <p style="margin-top:8px; font-size:0.82rem; opacity:0.6;">Carreras de Diseño Publicitario, Diseño de Modas, Diseño de Interiores y Comunicación Audiovisual</p>
+  <p style="margin-top:12px; font-size:0.78rem; opacity:0.5;">Mg. Mario Quiroz Martinez - Guía de uso de herramientas de IA para investigación académica – 2026</p>
+</footer>
+
+<script>
+/* NAV: Active state via IntersectionObserver */
+(function() {
+  const navLinks = document.querySelectorAll('.nav-link');
+  const sections = document.querySelectorAll('.section');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(link => link.classList.remove('active'));
+        const al = document.querySelector('.nav-link[data-section="' + entry.target.id + '"]');
+        if (al) al.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -60% 0px', threshold: 0 });
+  sections.forEach(s => observer.observe(s));
+})();
+
+/* COPY PROMPT */
+function copyPrompt(btn) {
+  const t = btn.parentElement.querySelector('.prompt-text').textContent.trim();
+  navigator.clipboard.writeText(t).then(() => {
+    btn.textContent = 'Copiado'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000);
+  }).catch(() => {
+    const ta = document.createElement('textarea'); ta.value = t;
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = 'Copiado'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+/* TABS */
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('btn-'+id).classList.add('active');
+  document.getElementById('btn-'+id).setAttribute('aria-selected','true');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+/* ACCORDION – Method cards expand/collapse */
+function toggleAcc(card) {
+  /* Close all other cards in the same group */
+  const parent = card.parentElement;
+  parent.querySelectorAll('.acc-card.open').forEach(c => {
+    if (c !== card) c.classList.remove('open');
+  });
+  card.classList.toggle('open');
+}
+
+/* CHECKLIST */
+function toggleCheck(li) {
+  li.classList.toggle('checked');
+  const c = li.classList.contains('checked');
+  li.setAttribute('aria-checked', c);
+  const icon = li.querySelector('.check-icon');
+  icon.innerHTML = c ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : '';
+  const total = document.querySelectorAll('.checklist li').length;
+  const checked = document.querySelectorAll('.checklist li.checked').length;
+  if (checked === total) {
+    li.closest('.checklist').style.outline = '2px solid #28a745';
+    li.closest('.checklist').style.outlineOffset = '8px';
+    setTimeout(() => { li.closest('.checklist').style.outline = 'none'; }, 2000);
+  }
+}
+document.querySelectorAll('.checklist li').forEach(li => {
+  li.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' ') { e.preventDefault(); toggleCheck(li); }});
+});
+
+/* CHARTS */
+document.addEventListener('DOMContentLoaded', function() {
+  const blue = '#0072b9', orange = '#f3a100', gray = '#838584', purple = '#7c3aed', green = '#28a745';
+  const blueTrans = 'rgba(0,114,185,0.15)', orangeTrans = 'rgba(243,161,0,0.15)';
+
+  new Chart(document.getElementById('chartTime'), {
+    type: 'bar',
+    data: {
+      labels: ['Revisión Bibliográfica', 'Formulación del Problema', 'Extracción de Datos', 'Redacción Inicial', 'Verificación de Citas'],
+      datasets: [
+        { label: 'Sin IA (horas)', data: [48, 20, 35, 40, 15], backgroundColor: gray, borderRadius: 6 },
+        { label: 'Con Claude (horas)', data: [18, 8, 12, 22, 6], backgroundColor: blue, borderRadius: 6 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { font: { family: 'Source Sans 3', size: 13 }, padding: 16 } },
+        tooltip: { callbacks: { afterBody: function(i) { const s=[48,20,35,40,15], c=[18,8,12,22,6]; return 'Reducción: '+Math.round((1-c[i[0].dataIndex]/s[i[0].dataIndex])*100)+'%'; }}}
+      },
+      scales: { y: { beginAtZero: true, title: { display: true, text: 'Horas', font: { family: 'Source Sans 3' } }, grid: { color: '#eee' } }, x: { ticks: { font: { family: 'Source Sans 3', size: 11 } }, grid: { display: false } } }
+    }
+  });
+
+  new Chart(document.getElementById('chartQuality'), {
+    type: 'radar',
+    data: {
+      labels: ['Coherencia', 'Originalidad', 'Rigor Metodológico', 'Fluidez Redacción', 'Citación Precisa', 'Estructura'],
+      datasets: [
+        { label: 'Sin IA', data: [6,5,5.5,5,6,6], borderColor: gray, backgroundColor: 'rgba(131,133,132,0.1)', pointBackgroundColor: gray, borderWidth: 2 },
+        { label: 'Con Claude + Verificación', data: [8.5,7.5,8,8.5,9,9], borderColor: blue, backgroundColor: blueTrans, pointBackgroundColor: blue, borderWidth: 2 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { font: { family: 'Source Sans 3', size: 13 }, padding: 16 } } },
+      scales: { r: { min: 0, max: 10, ticks: { stepSize: 2, font: { size: 11 } }, pointLabels: { font: { family: 'Source Sans 3', size: 12 } } } }
+    }
+  });
+
+  new Chart(document.getElementById('chartArticles'), {
+    type: 'bar',
+    data: {
+      labels: ['D. Interiores', 'D. Publicitario', 'D. Modas', 'Com. Audiovisual'],
+      datasets: [
+        { label: 'Sin IA', data: [4,5,3,4], backgroundColor: gray, borderRadius: 6 },
+        { label: 'Con Claude', data: [12,15,10,13], backgroundColor: orange, borderRadius: 6 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+      plugins: { legend: { position: 'bottom', labels: { font: { family: 'Source Sans 3', size: 13 }, padding: 16 } } },
+      scales: { x: { beginAtZero: true, title: { display: true, text: 'Artículos/semana', font: { family: 'Source Sans 3' } }, grid: { color: '#eee' } }, y: { ticks: { font: { family: 'Source Sans 3', size: 12 } }, grid: { display: false } } }
+    }
+  });
+
+  new Chart(document.getElementById('chartConfidence'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Verificadas con IA + revisión manual', 'Solo con IA (riesgo alucinación)', 'No verificadas'],
+      datasets: [{ data: [72,18,10], backgroundColor: [blue, orange, '#e74c3c'], borderWidth: 3, borderColor: '#fff' }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { font: { family: 'Source Sans 3', size: 12 }, padding: 12, boxWidth: 14 } },
+        tooltip: { callbacks: { label: function(c) { return c.label+': '+c.parsed+'%'; }}}}
+    }
+  });
+
+  /* NEW CHART 5: Improvement percentages */
+  new Chart(document.getElementById('chartImprovement'), {
+    type: 'bar',
+    data: {
+      labels: ['Revisión Bibliográfica', 'Formulación PICO', 'Extracción de Datos', 'Redacción Inicial', 'Verificación Citas', 'Síntesis Visual'],
+      datasets: [{
+        label: 'Mejora porcentual (%)',
+        data: [62, 60, 66, 45, 60, 78],
+        backgroundColor: [blue, orange, green, purple, blue, orange],
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: function(c) { return 'Mejora: '+c.parsed.x+'%'; }}}
+      },
+      scales: {
+        x: { beginAtZero: true, max: 100, title: { display: true, text: '% de mejora', font: { family: 'Source Sans 3' } }, grid: { color: '#eee' } },
+        y: { ticks: { font: { family: 'Source Sans 3', size: 12 } }, grid: { display: false } }
+      }
+    }
+  });
+
+  /* NEW CHART 6: Methods adoption by career */
+  new Chart(document.getElementById('chartMethods'), {
+    type: 'bar',
+    data: {
+      labels: ['D. Interiores', 'D. Publicitario', 'D. Modas', 'Com. Audiovisual'],
+      datasets: [
+        { label: 'Cuantitativos', data: [35, 55, 30, 40], backgroundColor: blue, borderRadius: 6 },
+        { label: 'Cualitativos', data: [45, 25, 50, 40], backgroundColor: purple, borderRadius: 6 },
+        { label: 'Mixtos', data: [20, 20, 20, 20], backgroundColor: orange, borderRadius: 6 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { font: { family: 'Source Sans 3', size: 13 }, padding: 16 } },
+        tooltip: { callbacks: { label: function(c) { return c.dataset.label+': '+c.parsed.y+'%'; }}}
+      },
+      scales: {
+        y: { beginAtZero: true, stacked: true, max: 100, title: { display: true, text: '% de trabajos', font: { family: 'Source Sans 3' } }, grid: { color: '#eee' } },
+        x: { stacked: true, ticks: { font: { family: 'Source Sans 3', size: 12 } }, grid: { display: false } }
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>
